@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS SUPREME | CUSTOMER PORTAL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Space+Grotesk:wght@300;500;700&display=swap');
+        
+        :root { --neon: #00f2ff; --gold: #fbbf24; --bg: #020617; }
+        body { background: var(--bg); color: #94a3b8; font-family: 'Space Grotesk', sans-serif; overflow-x: hidden; }
+        .sync { font-family: 'Syncopate', sans-serif; }
+        .glass { background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.05); }
+        .neon-glow { box-shadow: 0 0 15px rgba(0, 242, 255, 0.3); }
+        .gold-btn { background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%); color: #000; font-weight: 800; }
+        .hidden { display: none; }
+        
+        /* Tab Transitions */
+        .tab-content { animation: slideUp 0.4s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        input::placeholder { color: rgba(255,255,255,0.2); }
+    </style>
+</head>
+<body class="min-h-screen pb-32">
+
+    <div id="auth-screen" class="fixed inset-0 z-[100] bg-[#020617] flex items-center justify-center p-6">
+        <div class="w-full max-w-sm glass p-10 rounded-[3rem] text-center border-t-2 border-cyan-500 shadow-2xl">
+            <h1 class="sync text-2xl text-white mb-2 tracking-tighter">NEXUS <span class="text-cyan-500">SUPREME</span></h1>
+            <p class="text-[9px] uppercase tracking-[0.4em] mb-8 opacity-50 text-cyan-500">Secure Neural Link</p>
+
+            <div id="login-form" class="space-y-4">
+                <input type="text" id="login-code" placeholder="CBA-0000" class="w-full bg-white/5 border border-white/10 p-4 rounded-2xl text-white text-center outline-none focus:border-cyan-500 transition-all">
+                <button onclick="login()" class="w-full gold-btn py-4 rounded-2xl uppercase tracking-widest text-xs">Enter Vault</button>
+                <button onclick="toggleAuth('reg')" class="text-[10px] text-cyan-500 font-bold uppercase tracking-widest mt-4">Create New Identity</button>
+            </div>
+
+            <div id="reg-form" class="hidden space-y-4 text-left">
+                <div>
+                    <label class="text-[9px] font-black uppercase text-slate-500 ml-2">Full Legal Name</label>
+                    <input type="text" id="reg-name" placeholder="Enter Name" class="w-full bg-white/5 border border-white/10 p-4 rounded-2xl text-white outline-none focus:border-cyan-500">
+                </div>
+                <div>
+                    <label class="text-[9px] font-black uppercase text-slate-500 ml-2">Assigned CBA Code</label>
+                    <input type="text" id="reg-code" placeholder="CBA-1234" class="w-full bg-white/5 border border-white/10 p-4 rounded-2xl text-white outline-none focus:border-cyan-500">
+                </div>
+                <div class="p-4 bg-cyan-500/5 rounded-2xl border border-cyan-500/10">
+                    <p class="text-[9px] leading-relaxed text-cyan-500/70"><b>SYSTEM NOTICE:</b> Registration costs 5 VDT. You will be granted 10 VDT initially (Net: 5 VDT).</p>
+                </div>
+                <button onclick="createAccount()" class="w-full gold-btn py-4 rounded-2xl uppercase text-xs">Authorize Registration</button>
+                <button onclick="toggleAuth('login')" class="w-full text-center text-[9px] opacity-40 uppercase font-bold underline">Back to Login</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-app" class="hidden">
+        
+        <header class="p-8 flex justify-between items-center">
+            <div>
+                <h2 id="display-name" class="text-white font-black text-2xl italic uppercase tracking-tighter">User</h2>
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                    <span id="display-code" class="text-[10px] font-mono text-cyan-500 tracking-widest font-bold">CBA-0000</span>
+                </div>
+            </div>
+            <button onclick="location.reload()" class="w-12 h-12 glass rounded-full flex items-center justify-center border-red-500/30 text-red-500 hover:bg-red-500 hover:text-white transition-all">
+                <i class="fa-solid fa-power-off text-sm"></i>
+            </button>
+        </header>
+
+        <main class="px-8 space-y-8">
+            
+            <div id="tab-home" class="tab-content space-y-6">
+                <div class="glass p-8 rounded-[3rem] border-b-4 border-cyan-500 neon-glow relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-6 opacity-10 text-6xl italic font-black">NEXUS</div>
+                    <p class="text-[10px] uppercase font-black tracking-widest text-slate-400 mb-2">Total Liquid Assets</p>
+                    <h1 id="bal-vdt" class="text-6xl font-black text-white italic tracking-tighter">0.00</h1>
+                    <p class="text-cyan-500 font-bold text-xs uppercase mt-1">VDT Neural Credit</p>
+                    
+                    <div class="mt-6 pt-6 border-t border-white/5 flex justify-between items-center">
+                        <div>
+                            <p class="text-[9px] uppercase font-bold text-slate-500 mb-1">Total Debt</p>
+                            <p id="debt-vdt" class="text-lg font-black text-red-500">0.00 VDT</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[9px] uppercase font-bold text-slate-500 mb-1">LKR Equivalent</p>
+                            <p id="bal-lkr" class="text-lg font-black text-white italic font-mono">Rs. 0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="glass p-6 rounded-3xl">
+                        <p class="text-[9px] font-bold uppercase mb-1">Transfer Tax</p>
+                        <p class="text-white font-black">2.00 VDT</p>
+                    </div>
+                    <div class="glass p-6 rounded-3xl border-l-2 border-yellow-500">
+                        <p class="text-[9px] font-bold uppercase mb-1">Loan Status</p>
+                        <p id="loan-status" class="text-yellow-500 font-black">NO ACTIVE QUEUE</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <h3 class="sync text-[10px] text-white px-2">RECENT LOGS</h3>
+                    <div id="hist-list" class="space-y-3"></div>
+                </div>
+            </div>
+
+            <div id="tab-transfer" class="tab-content hidden space-y-6">
+                <div class="glass p-8 rounded-[2.5rem] border-l-4 border-cyan-500">
+                    <h3 class="text-white font-bold text-lg mb-6">Internal Transfer</h3>
+                    <div class="space-y-4">
+                        <input type="text" id="t-target" placeholder="RECEIVER CBA-CODE" class="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white outline-none focus:border-cyan-500">
+                        <input type="number" id="t-amt" placeholder="AMOUNT (VDT)" class="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white outline-none focus:border-cyan-500">
+                        <div class="p-4 bg-yellow-500/10 rounded-2xl border border-yellow-500/20 text-[10px] text-yellow-500 font-bold uppercase text-center">
+                            A Service Tax of 2.00 VDT will be paid to HQ
+                        </div>
+                        <button onclick="executeTransfer()" class="w-full gold-btn py-5 rounded-2xl text-sm uppercase tracking-widest">Authorize Transfer</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-loan" class="tab-content hidden space-y-6">
+                <div class="glass p-8 rounded-[2.5rem] border-l-4 border-yellow-500">
+                    <h3 class="text-white font-bold text-lg mb-2">Request Capital</h3>
+                    <p class="text-[10px] text-slate-500 mb-6 font-bold uppercase italic">Funds are injected from HQ Reserves upon approval.</p>
+                    <div class="space-y-4">
+                        <input type="number" id="l-amt" placeholder="BORROW AMOUNT" class="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white outline-none">
+                        <button onclick="sendLoanRequest()" class="w-full gold-btn py-5 rounded-2xl text-sm uppercase tracking-widest">Send to HQ Queue</button>
+                    </div>
+                </div>
+
+                <div class="glass p-8 rounded-[2.5rem] border-l-4 border-green-500">
+                    <h3 class="text-white font-bold text-lg mb-2">Settle Debt</h3>
+                    <p class="text-[10px] text-slate-500 mb-6 font-bold uppercase italic">Return funds to HQ reserves to clear your status.</p>
+                    <div class="space-y-4">
+                        <input type="text" id="p-code-confirm" placeholder="CONFIRM YOUR CODE" class="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white outline-none">
+                        <input type="number" id="p-amt" placeholder="PAYBACK AMOUNT" class="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-white outline-none">
+                        <button onclick="paybackLoan()" class="w-full bg-green-500 text-black py-5 rounded-2xl text-sm font-black uppercase tracking-widest">Return to HQ</button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <nav class="fixed bottom-6 left-6 right-6 h-24 glass rounded-[3rem] flex items-center justify-around px-8 border-t border-white/10 shadow-2xl">
+            <button onclick="showTab('home')" class="nav-btn nav-active flex flex-col items-center gap-1 transition-all">
+                <i class="fa-solid fa-house-chimney text-xl"></i><span class="text-[9px] font-bold uppercase">Home</span>
+            </button>
+            <button onclick="showTab('transfer')" class="nav-btn flex flex-col items-center gap-1 transition-all">
+                <i class="fa-solid fa-paper-plane text-xl"></i><span class="text-[9px] font-bold uppercase">Send</span>
+            </button>
+            <button onclick="showTab('loan')" class="nav-btn flex flex-col items-center gap-1 transition-all">
+                <i class="fa-solid fa-vault text-xl"></i><span class="text-[9px] font-bold uppercase">Loan</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <script>
+        const LKR_RATE = 25;
+        const TX_TAX = 2;
+        const REG_FEE = 5;
+        let currentUser = null;
+
+        function toggleAuth(mode) {
+            document.getElementById('login-form').classList.toggle('hidden', mode === 'reg');
+            document.getElementById('reg-form').classList.toggle('hidden', mode === 'login');
+        }
+
+        // --- ACCOUNT CREATION (ALL OLD FEATURES + TAX) ---
+        function createAccount() {
+            const name = document.getElementById('reg-name').value.trim();
+            const code = document.getElementById('reg-code').value.trim().toUpperCase();
+
+            if(!name || !code.startsWith('CBA-')) return alert("Invalid Name or Code Format!");
+            if(localStorage.getItem('CBA_USER_' + code)) return alert("Code Already Registered!");
+
+            // Check if name is duplicate
+            let nameExists = false;
+            Object.keys(localStorage).forEach(k => {
+                if(k.startsWith('CBA_USER_') && JSON.parse(localStorage.getItem(k)).name === name) nameExists = true;
+            });
+            if(nameExists) return alert("This Name is already in our system!");
+
+            // Account Logic: Start with 10, pay 5 Tax
+            const userObj = {
+                name: name,
+                code: code,
+                balance: 10 - REG_FEE,
+                debt: 0,
+                history: [
+                    { type: 'SYSTEM_CREDIT', amt: 10, date: 'Welcome Bonus' },
+                    { type: 'HQ_TAX', amt: -5, date: 'Registration Fee' }
+                ]
+            };
+
+            // Add to HQ Reserves
+            let hq = JSON.parse(localStorage.getItem('CBA_OFFICIAL')) || { balance: 0, ledger: [], loans: [] };
+            hq.balance += REG_FEE;
+            hq.ledger.push({ type: 'REG_TAX', from: code, amt: REG_FEE, date: new Date().toLocaleString() });
+
+            localStorage.setItem('CBA_USER_' + code, JSON.stringify(userObj));
+            localStorage.setItem('CBA_OFFICIAL', JSON.stringify(hq));
+
+            alert(`Welcome to Nexus! 10 VDT granted. 5 VDT deducted for HQ Registration Fee.`);
+            toggleAuth('login');
+        }
+
+        function login() {
+            const code = document.getElementById('login-code').value.toUpperCase();
+            const data = localStorage.getItem('CBA_USER_' + code);
+            if(data) {
+                currentUser = JSON.parse(data);
+                document.getElementById('auth-screen').classList.add('hidden');
+                document.getElementById('main-app').classList.remove('hidden');
+                syncUI();
+            } else alert("Neural Link Failed: Invalid CBA Code.");
+        }
+
+        // --- TRANSFER SYSTEM (WITH 2 VDT TAX) ---
+        function executeTransfer() {
+            const targetCode = document.getElementById('t-target').value.toUpperCase();
+            const amt = parseFloat(document.getElementById('t-amt').value);
+
+            if(amt <= 0 || isNaN(amt)) return alert("Invalid Amount!");
+            if(currentUser.balance < (amt + TX_TAX)) return alert("Insufficient Balance for Amount + 2 VDT Tax!");
+
+            const targetData = localStorage.getItem('CBA_USER_' + targetCode);
+            if(!targetData) return alert("Receiver Not Found!");
+
+            // Update Receiver
+            let receiver = JSON.parse(targetData);
+            receiver.balance += amt;
+            receiver.history.push({ type: 'RECEIVED', from: currentUser.code, amt: amt, date: new Date().toLocaleTimeString() });
+
+            // Update Sender
+            currentUser.balance -= (amt + TX_TAX);
+            currentUser.history.push({ type: 'SENT', to: targetCode, amt: amt, date: new Date().toLocaleTimeString() });
+            currentUser.history.push({ type: 'TX_TAX', to: 'HQ', amt: -TX_TAX, date: 'Service Fee' });
+
+            // Update HQ
+            let hq = JSON.parse(localStorage.getItem('CBA_OFFICIAL'));
+            hq.balance += TX_TAX;
+            hq.ledger.push({ type: 'TX_TAX', from: currentUser.code, amt: TX_TAX, date: new Date().toLocaleString() });
+
+            saveAll(currentUser, receiver, hq);
+            alert("Transfer Encrypted & Sent. 2 VDT Tax Paid.");
+            syncUI();
+            showTab('home');
+        }
+
+        // --- HQ LOAN QUEUE SYSTEM ---
+        function sendLoanRequest() {
+            const amt = parseFloat(document.getElementById('l-amt').value);
+            if(amt <= 0) return;
+
+            let hq = JSON.parse(localStorage.getItem('CBA_OFFICIAL'));
+            hq.loans.push({
+                user: currentUser.code,
+                name: currentUser.name,
+                amt: amt,
+                status: 'PENDING',
+                date: new Date().toLocaleString()
+            });
+
+            localStorage.setItem('CBA_OFFICIAL', JSON.stringify(hq));
+            alert("Loan appeal sent to HQ Queue. Wait for Boss approval.");
+            document.getElementById('l-amt').value = '';
+            syncUI();
+        }
+
+        function paybackLoan() {
+            const confirmCode = document.getElementById('p-code-confirm').value.toUpperCase();
+            const amt = parseFloat(document.getElementById('p-amt').value);
+
+            if(confirmCode !== currentUser.code) return alert("Code mismatch!");
+            if(amt > currentUser.balance) return alert("Insufficient Balance!");
+            if(amt > currentUser.debt) return alert("You don't owe that much!");
+
+            currentUser.balance -= amt;
+            currentUser.debt -= amt;
+            currentUser.history.push({ type: 'LOAN_PAY', to: 'HQ', amt: -amt, date: new Date().toLocaleTimeString() });
+
+            let hq = JSON.parse(localStorage.getItem('CBA_OFFICIAL'));
+            hq.balance += amt;
+            hq.ledger.push({ type: 'LOAN_RETURN', from: currentUser.code, amt: amt, date: new Date().toLocaleString() });
+
+            saveAll(currentUser, null, hq);
+            alert("Funds returned to HQ Reserves.");
+            syncUI();
+            showTab('home');
+        }
+
+        // --- UI HELPERS ---
+        function syncUI() {
+            const data = JSON.parse(localStorage.getItem('CBA_USER_' + currentUser.code));
+            currentUser = data;
+
+            document.getElementById('display-name').innerText = data.name;
+            document.getElementById('display-code').innerText = data.code;
+            document.getElementById('bal-vdt').innerText = data.balance.toFixed(2);
+            document.getElementById('debt-vdt').innerText = data.debt.toFixed(2) + " VDT";
+            document.getElementById('bal-lkr').innerText = "Rs. " + (data.balance * LKR_RATE).toLocaleString();
+
+            const hq = JSON.parse(localStorage.getItem('CBA_OFFICIAL')) || {loans:[]};
+            const pending = hq.loans.find(l => l.user === data.code && l.status === 'PENDING');
+            document.getElementById('loan-status').innerText = pending ? "PENDING APPROVAL" : "NO ACTIVE REQUESTS";
+            document.getElementById('loan-status').className = pending ? "text-yellow-500 font-black animate-pulse" : "text-slate-500 font-black";
+
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('hist-list');
+            list.innerHTML = currentUser.history.slice().reverse().map(h => `
+                <div class="glass p-4 rounded-2xl flex justify-between items-center text-[11px] border-l-2 ${h.amt < 0 ? 'border-red-500/50' : 'border-green-500/50'}">
+                    <div>
+                        <p class="text-white font-bold">${h.type}</p>
+                        <p class="text-[9px] opacity-40 uppercase">${h.date}</p>
+                    </div>
+                    <span class="${h.amt < 0 ? 'text-red-500' : 'text-green-400'} font-black italic">${h.amt > 0 ? '+' : ''}${h.amt.toFixed(2)}</span>
+                </div>
+            `).join('');
+        }
+
+        function showTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+            document.getElementById('tab-' + tab).classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('nav-active'));
+            event.currentTarget.classList.add('nav-active');
+        }
+
+        function saveAll(u, r, h) {
+            localStorage.setItem('CBA_USER_' + u.code, JSON.stringify(u));
+            if(r) localStorage.setItem('CBA_USER_' + r.code, JSON.stringify(r));
+            localStorage.setItem('CBA_OFFICIAL', JSON.stringify(h));
+        }
+
+        window.onload = () => { if(!localStorage.getItem('CBA_OFFICIAL')) localStorage.setItem('CBA_OFFICIAL', JSON.stringify({balance:0, ledger:[], loans:[]})); };
+    </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS SUPREME | PORTAL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;500;700&display=swap');
+        body { background: #020617; color: #94a3b8; font-family: 'Space Grotesk', sans-serif; }
+        .glass { background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.05); }
+        .gold-btn { background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%); color: #000; font-weight: 800; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <div id="auth-screen" class="fixed inset-0 z-[100] bg-[#020617] flex items-center justify-center p-6">
+        <div class="w-full max-w-sm glass p-10 rounded-[3rem] text-center border-t-2 border-cyan-500">
+            <h1 class="text-2xl text-white font-bold mb-8">NEXUS <span class="text-cyan-500">SUPREME</span></h1>
+
+            <div id="login-form" class="space-y-4">
+                <input type="text" id="login-code" placeholder="CBA-0000" class="w-full bg-white/5 border border-white/10 p-4 rounded-2xl text-white text-center outline-none focus:border-cyan-500">
+                <button onclick="login()" class="w-full gold-btn py-4 rounded-2xl uppercase text-xs">Enter Vault</button>
+                <button onclick="toggleAuth('reg')" class="text-[10px] text-cyan-500 font-bold uppercase mt-4">Create New Identity</button>
+            </div>
+
+            <div id="reg-form" class="hidden space-y-4 text-left">
+                <input type="text" id="reg-name" placeholder="Full Name" class="w-full bg-white/5 border border-white/10 p-4 rounded-2xl text-white outline-none focus:border-cyan-500">
+                <input type="text" id="reg-code" placeholder="CBA-1234" class="w-full bg-white/5 border border-white/10 p-4 rounded-2xl text-white outline-none focus:border-cyan-500">
+                <button onclick="createAccount()" class="w-full gold-btn py-4 rounded-2xl uppercase text-xs">Authorize Registration</button>
+                <button onclick="toggleAuth('login')" class="w-full text-center text-[9px] opacity-40 uppercase font-bold underline mt-4">Back to Login</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-app" class="hidden p-8">
+        <header class="flex justify-between items-center mb-8">
+            <div>
+                <h2 id="display-name" class="text-white font-black text-2xl uppercase">User</h2>
+                <span id="display-code" class="text-[10px] text-cyan-500 font-bold tracking-widest">CBA-0000</span>
+            </div>
+            <button onclick="location.reload()" class="text-red-500"><i class="fa-solid fa-power-off"></i></button>
+        </header>
+
+        <div class="glass p-8 rounded-[3rem] border-b-4 border-cyan-500">
+            <p class="text-[10px] uppercase font-bold text-slate-400">Total Balance</p>
+            <h1 id="bal-vdt" class="text-5xl font-black text-white italic">0.00</h1>
+            <p id="bal-lkr" class="text-cyan-500 font-bold mt-2">Rs. 0</p>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+
+        function toggleAuth(mode) {
+            document.getElementById('login-form').classList.toggle('hidden', mode === 'reg');
+            document.getElementById('reg-form').classList.toggle('hidden', mode === 'login');
+        }
+
+        function createAccount() {
+            const name = document.getElementById('reg-name').value.trim();
+            const code = document.getElementById('reg-code').value.trim().toUpperCase();
+
+            if(!name || !code) return alert("Fill all fields!");
+
+            const userObj = {
+                name: name,
+                code: code,
+                balance: 5.00, // Starting balance
+                history: [{type: 'Welcome', amt: 5, date: new Date().toLocaleTimeString()}]
+            };
+
+            localStorage.setItem('CBA_USER_' + code, JSON.stringify(userObj));
+            alert("Account Created! Use " + code + " to login.");
+            toggleAuth('login');
+        }
+
+        function login() {
+            const code = document.getElementById('login-code').value.trim().toUpperCase();
+            const data = localStorage.getItem('CBA_USER_' + code);
+            
+            if(data) {
+                currentUser = JSON.parse(data);
+                document.getElementById('auth-screen').classList.add('hidden');
+                document.getElementById('main-app').classList.remove('hidden');
+                syncUI();
+            } else {
+                alert("Invalid Code!");
+            }
+        }
+
+        function syncUI() {
+            document.getElementById('display-name').innerText = currentUser.name;
+            document.getElementById('display-code').innerText = currentUser.code;
+            document.getElementById('bal-vdt').innerText = currentUser.balance.toFixed(2);
+            document.getElementById('bal-lkr').innerText = "Rs. " + (currentUser.balance * 25);
+        }
+    </script>
+</body>
+</html>
